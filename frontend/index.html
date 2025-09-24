@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoGrab - Download Videos & Audio</title>
+    <meta name="description" content="Download videos and audio from popular platforms">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjAiIGZpbGw9IiMyNTYzZWIiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Im04IDVhMyAzIDAgMCAwLTMgM3YxM2EzIDMgMCAwIDAgMyAzaDhhMyAzIDAgMCAwIDMtM3YtMTNhMyAzIDAgMCAwLTMtM3ptMCA0aDhjMSAwIDEgMCAxIDEuNWEyLjUgMi41IDAgMCAxLTIuNSAyLjVoLTNhMi41IDIuNSAwIDAgMS0yLjUtMi41YzAtMS41IDAtMS41IDEtMS41eiIvPgo8L3N2Zz4KPC9zdmc+">
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-blue: #2563eb;
+            --primary-green: #059669;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            --border-gray: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #e0f2fe 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        /* Navigation */
+        .navbar {
+            background: var(--bg-white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        .nav-item {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            color: var(--text-gray);
+        }
+        .nav-item:hover,
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-green));
+            color: white;
+        }
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        .mobile-menu-btn span {
+            width: 25px;
+            height: 3px;
+            background: var(--text-dark);
+            margin: 2px 0;
+            transition: var(--transition);
+        }
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--bg-white);
+                flex-direction: column;
+                padding: 1rem;
+                box-shadow: var(--shadow);
+            }
+            .nav-menu.active {
+                display: flex;
+            }
+            .mobile-menu-btn {
+                display: flex;
+            }
+        }
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        /* Cards */
+        .card {
+            background: var(--bg-white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        /* Form Elements */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .input-field {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-gray);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        /* Buttons */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            text-align: center;
+            justify-content: center;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-green));
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .btn-secondary {
+            background: var(--bg-white);
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+        .btn-secondary:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-gray);
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Video Preview */
+        .video-preview {
+            display: none;
+            margin-top: 2rem;
+        }
+        .video-info {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .video-thumbnail {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+        }
+        .video-details h3 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        .video-details p {
+            color: var(--text-gray);
+            font-size: 0.875rem;
+        }
+        .download-options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        /* QR Code */
+        .qr-section {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-gray);
+        }
+        .qr-code {
+            max-width: 150px;
+            margin: 1rem auto;
+        }
+        /* History & Saved Items */
+        .history-item, .saved-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border: 1px solid var(--border-gray);
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+        .history-item:hover, .saved-item:hover {
+            box-shadow: var(--shadow);
+            transform: translateX(4px);
+        }
+        .item-thumbnail {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .item-details {
+            flex: 1;
+        }
+        .item-details h4 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-gray);
+        }
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        /* Alert Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+        .alert-error {
+            background: #fef2f2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+        .alert-success {
+            background: #f0fdf4;
+            border-color: #059669;
+            color: #065f46;
+        }
+        /* Footer */
+        .footer {
+            background: var(--text-dark);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 4rem;
+        }
+        /* Install Button */
+        .install-btn {
+            display: none;
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+        .install-btn:hover {
+            transform: scale(1.1);
+        }
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            .card {
+                padding: 1.5rem;
+            }
+            .video-info {
+                flex-direction: column;
+            }
+            .video-thumbnail {
+                width: 100%;
+                height: 200px;
+            }
+            .download-options {
+                flex-direction: column;
+            }
+            .history-item, .saved-item {
+                flex-direction: column;
+            }
+            .item-thumbnail {
+                width: 100%;
+                height: 120px;
+            }
+        }
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">VideoGrab</div>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item active" data-page="home">Home</li>
+                <li class="nav-item" data-page="history">History</li>
+                <li class="nav-item" data-page="saved">Saved</li>
+            </ul>
+            <div class="mobile-menu-btn" id="mobileMenuBtn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="card">
+                <h1 class="text-center mb-2">Download Videos & Audio</h1>
+                <p class="text-center" style="color: var(--text-gray); margin-bottom: 2rem;">
+                    Paste any video URL to download in multiple formats
+                </p>
+                <div class="input-group">
+                    <label for="videoUrl">Video URL</label>
+                    <input 
+                        type="url" 
+                        id="videoUrl" 
+                        class="input-field" 
+                        placeholder="https://www.youtube.com/watch?v=..." 
+                        required
+                    >
+                </div>
+                <button id="processBtn" class="btn btn-primary" style="width: 100%;">
+                    <span>🔍</span> Process Video
+                </button>
+                <div id="spinner" class="spinner"></div>
+                <div id="errorAlert" class="alert alert-error hidden"></div>
+                <div id="successAlert" class="alert alert-success hidden"></div>
+                <div id="videoPreview" class="video-preview">
+                    <div class="video-info">
+                        <img id="previewThumbnail" class="video-thumbnail" alt="Video thumbnail">
+                        <div class="video-details">
+                            <h3 id="previewTitle"></h3>
+                            <p id="previewDuration"></p>
+                        </div>
+                    </div>
+                    <div class="download-options">
+                        <button id="downloadMp4" class="btn btn-primary">
+                            <span>📹</span> Download MP4
+                        </button>
+                        <button id="downloadMp3" class="btn btn-secondary">
+                            <span>🎵</span> Download MP3
+                        </button>
+                        <button id="saveVideo" class="btn btn-secondary btn-small">
+                            <span>⭐</span> Save
+                        </button>
+                        <button id="shareVideo" class="btn btn-secondary btn-small">
+                            <span>📤</span> Share
+                        </button>
+                    </div>
+                    <div class="qr-section">
+                        <h4>QR Code for Mobile</h4>
+                        <canvas id="qrCode" class="qr-code"></canvas>
+                        <p style="color: var(--text-gray); font-size: 0.875rem; margin-top: 0.5rem;">
+                            Scan to access on mobile device
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- History Page -->
+        <div id="history" class="page">
+            <div class="card">
+                <h1 class="mb-2">Download History</h1>
+                <p style="color: var(--text-gray); margin-bottom: 2rem;">
+                    Your recently processed videos
+                </p>
+                <div id="historyList">
+                    <div class="empty-state">
+                        <svg fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                        </svg>
+                        <h3>No History Yet</h3>
+                        <p>Start downloading videos to see your history here</p>
+                    </div>
+                </div>
+                <button id="clearHistory" class="btn btn-secondary btn-small mt-2 hidden">
+                    <span>🗑️</span> Clear History
+                </button>
+            </div>
+        </div>
+        <!-- Saved Items Page -->
+        <div id="saved" class="page">
+            <div class="card">
+                <h1 class="mb-2">Saved Videos</h1>
+                <p style="color: var(--text-gray); margin-bottom: 2rem;">
+                    Your bookmarked videos for later download
+                </p>
+                <div id="savedList">
+                    <div class="empty-state">
+                        <svg fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+                        </svg>
+                        <h3>No Saved Videos</h3>
+                        <p>Save videos from the home page to access them here</p>
+                    </div>
+                </div>
+                <button id="clearSaved" class="btn btn-secondary btn-small mt-2 hidden">
+                    <span>🗑️</span> Clear Saved
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 VideoGrab. Download responsibly and respect copyright laws.</p>
+        <p style="font-size: 0.875rem; opacity: 0.8; margin-top: 0.5rem;">
+            Built with ❤️ for education purposes
+        </p>
+    </footer>
+    <!-- Install Button -->
+    <button id="installBtn" class="install-btn" title="Install App">
+        📱
+    </button>
+    <!-- Manifest JSON (embedded) -->
+    <script>
+        // Manifest data
+        const manifestData = {
+            "name": "VideoGrab - Video Downloader",
+            "short_name": "VideoGrab",
+            "description": "Download videos and audio from popular platforms",
+            "start_url": "/",
+            "display": "standalone",
+            "background_color": "#ffffff",
+            "theme_color": "#2563eb",
+            "orientation": "portrait",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjAiIGZpbGw9IiMyNTYzZWIiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Im04IDVhMyAzIDAgMCAwLTMgM3YxM2EzIDMgMCAwIDAgMyAzaDhhMyAzIDAgMCAwIDMtM3YtMTNhMyAzIDAgMCAwLTMtM3ptMCA0aDhjMSAwIDEgMCAxIDEuNWEyLjUgMi41IDAgMCAxLTIuNSAyLjVoLTNhMi41IDIuNSAwIDAgMS0yLjUtMi41YzAtMS41IDAtMS41IDEtMS41eiIvPgo8L3N2Zz4KPC9zdmc+",
+                    "sizes": "192x192",
+                    "type": "image/svg+xml"
+                },
+                {
+                    "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjAiIGZpbGw9IiMyNTYzZWIiLz4KPHN2ZyB4PSIyNSIgeT0iMjUiIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Im04IDVhMyAzIDAgMCAwLTMgM3YxM2EzIDMgMCAwIDAgMyAzaDhhMyAzIDAgMCAwIDMtM3YtMTNhMyAzIDAgMCAwLTMtM3ptMCA0aDhjMSAwIDEgMCAxIDEuNWEyLjUgMi41IDAgMCAxLTIuNSAyLjVoLTNhMi41IDIuNSAwIDAgMS0yLjUtMi41YzAtMS41IDAtMS41IDEtMS41eiIvPgo8L3N2Zz4KPC9zdmc+",
+                    "sizes": "512x512",
+                    "type": "image/svg+xml"
+                }
+            ],
+            "categories": ["utilities", "multimedia"],
+            "lang": "en"
+        };
+        // Create manifest blob URL
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.querySelector('link[rel="manifest"]').href = manifestURL;
+    </script>
+    <!-- Main JavaScript -->
+    <script>
+    // App State
+    let currentVideo = null;
+    let deferredPrompt = null;
+    let isOnline = navigator.onLine;
+    // DOM Elements
+    const elements = {
+        // Navigation
+        navItems: document.querySelectorAll('.nav-item'),
+        mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+        navMenu: document.getElementById('navMenu'),
+        // Home page
+        videoUrl: document.getElementById('videoUrl'),
+        processBtn: document.getElementById('processBtn'),
+        spinner: document.getElementById('spinner'),
+        errorAlert: document.getElementById('errorAlert'),
+        successAlert: document.getElementById('successAlert'),
+        videoPreview: document.getElementById('videoPreview'),
+        previewThumbnail: document.getElementById('previewThumbnail'),
+        previewTitle: document.getElementById('previewTitle'),
+        previewDuration: document.getElementById('previewDuration'),
+        downloadMp4: document.getElementById('downloadMp4'),
+        downloadMp3: document.getElementById('downloadMp3'),
+        saveVideo: document.getElementById('saveVideo'),
+        shareVideo: document.getElementById('shareVideo'),
+        qrCode: document.getElementById('qrCode'),
+        // History & Saved
+        historyList: document.getElementById('historyList'),
+        savedList: document.getElementById('savedList'),
+        clearHistory: document.getElementById('clearHistory'),
+        clearSaved: document.getElementById('clearSaved'),
+        // PWA
+        installBtn: document.getElementById('installBtn')
+    };
+
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', async () => {
+            try {
+                const swContent = `
+                    const CACHE_NAME = 'videograb-v1';
+                    const urlsToCache = [
+                        '/',
+                        '/index.html'
+                    ];
+                    self.addEventListener('install', event => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then(cache => cache.addAll(urlsToCache))
+                        );
+                    });
+                    self.addEventListener('fetch', event => {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then(response => {
+                                    if (response) {
+                                        return response;
+                                    }
+                                    return fetch(event.request);
+                                })
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swContent], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                const registration = await navigator.serviceWorker.register(swUrl);
+                console.log('ServiceWorker registered successfully:', registration);
+            } catch (error) {
+                console.log('ServiceWorker registration failed:', error);
+            }
+        });
+    }
+
+    // PWA Install Prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        elements.installBtn.style.display = 'block';
+    });
+
+    elements.installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                elements.installBtn.style.display = 'none';
+            }
+            deferredPrompt = null;
+        }
+    });
+
+    // Navigation
+    function initNavigation() {
+        elements.navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetPage = item.dataset.page;
+                switchPage(targetPage);
+                elements.navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+        elements.mobileMenuBtn.addEventListener('click', () => {
+            elements.navMenu.classList.toggle('active');
+        });
+    }
+
+    function switchPage(pageName) {
+        document.querySelectorAll('.page').forEach(page => {
+            page.classList.remove('active');
+        });
+        document.getElementById(pageName).classList.add('active');
+        elements.navMenu.classList.remove('active');
+        if (pageName === 'history') {
+            loadHistory();
+        } else if (pageName === 'saved') {
+            loadSaved();
+        }
+    }
+
+    // Video Processing
+    async function processVideo() {
+        const url = elements.videoUrl.value.trim();
+        if (!url) {
+            showAlert('Please enter a valid video URL', 'error');
+            return;
+        }
+        showLoading(true);
+        hideAlerts();
+        hideVideoPreview();
+        try {
+            const response = await simulateApiCall(url);
+            if (response.success) {
+                currentVideo = response.data;
+                showVideoPreview(currentVideo);
+                saveToHistory(currentVideo);
+                showAlert('Video processed successfully!', 'success');
+            } else {
+                throw new Error(response.message || 'Failed to process video');
+            }
+        } catch (error) {
+            console.error('Error processing video:', error);
+            showAlert(error.message || 'Failed to process video. Please try again.', 'error');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function simulateApiCall(url) {
+        showLoading(true);
+        try {
+            const response = await fetch('http://localhost:5000/api/process', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url })
+            });
+            const result = await response.json();
+            if (!result.success) {
+                throw new Error(result.error || "Failed to process video");
+            }
+            return {
+                success: true,
+                data: {
+                    id: Date.now().toString(),
+                    title: result.data.title,
+                    thumbnail: result.data.thumbnail,
+                    duration: result.data.duration,
+                    url: url,
+                    downloadLinks: {
+                        mp4: result.data.formats.video[0]?.url || '#',
+                        mp3: result.data.formats.audio.find(a => a.ext === 'mp3')?.url || 
+                              result.data.formats.audio[0]?.url || '#'
+                    }
+                }
+            };
+        } catch (err) {
+            console.error("API Error:", err);
+            return {
+                success: false,
+                message: err.message || "An unknown error occurred"
+            };
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function generateMockThumbnail() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 320, 180);
+        gradient.addColorStop(0, '#2563eb');
+        gradient.addColorStop(1, '#059669');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 320, 180);
+        ctx.fillStyle = 'white';
+        ctx.beginPath();
+        ctx.moveTo(120, 60);
+        ctx.lineTo(200, 90);
+        ctx.lineTo(120, 120);
+        ctx.closePath();
+        ctx.fill();
+        return canvas.toDataURL();
+    }
+
+    // UI Helper Functions
+    function showLoading(show) {
+        elements.spinner.style.display = show ? 'block' : 'none';
+        elements.processBtn.disabled = show;
+        elements.processBtn.textContent = show ? 'Processing...' : '🔍 Process Video';
+    }
+
+    function showAlert(message, type) {
+        const alertElement = type === 'error' ? elements.errorAlert : elements.successAlert;
+        alertElement.textContent = message;
+        alertElement.classList.remove('hidden');
+        if (type === 'success') {
+            setTimeout(() => alertElement.classList.add('hidden'), 5000);
+        }
+    }
+
+    function hideAlerts() {
+        elements.errorAlert.classList.add('hidden');
+        elements.successAlert.classList.add('hidden');
+    }
+
+    function showVideoPreview(video) {
+        elements.previewThumbnail.src = video.thumbnail || generateMockThumbnail();
+        elements.previewTitle.textContent = video.title || 'Unknown Title';
+        elements.previewDuration.textContent = `Duration: ${video.duration || 'Unknown'}`;
+        elements.videoPreview.style.display = 'block';
+        generateQRCode(video.downloadLinks.mp3 || video.url);
+    }
+
+    function hideVideoPreview() {
+        elements.videoPreview.style.display = 'none';
+    }
+
+    function generateQRCode(text) {
+        if (!text) return;
+        QRCode.toCanvas(elements.qrCode, text, { width: 150 }, function (error) {
+            if (error) console.error('QR Code Error:', error);
+        });
+    }
+
+    // ✅ دوال التنزيل المعدّلة — تستخدم <form> لبدء التنزيل الفعلي
+    function downloadVideo(format) {
+        if (!currentVideo) return;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = 'http://localhost:5000/api/download';
+        form.style.display = 'none';
+
+        const urlField = document.createElement('input');
+        urlField.type = 'hidden';
+        urlField.name = 'url';
+        urlField.value = currentVideo.url;
+
+        const formatField = document.createElement('input');
+        formatField.type = 'hidden';
+        formatField.name = 'format';
+        formatField.value = format;
+
+        form.appendChild(urlField);
+        form.appendChild(formatField);
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+    }
+
+    function saveCurrentVideo() {
+        if (!currentVideo) return;
+        const savedVideos = getSavedVideos();
+        if (savedVideos.some(v => v.url === currentVideo.url)) {
+            showAlert('Video already saved!', 'error');
+            return;
+        }
+        savedVideos.push(currentVideo);
+        localStorage.setItem('savedVideos', JSON.stringify(savedVideos));
+        showAlert('Video saved successfully!', 'success');
+    }
+
+    async function shareVideo() {
+        if (!currentVideo) return;
+        const shareData = {
+            title: currentVideo.title,
+            text: `Check out this video: ${currentVideo.title}`,
+            url: currentVideo.downloadLinks.mp3 || currentVideo.url
+        };
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+            } catch (err) {
+                copyToClipboard(shareData.url);
+                showAlert('Link copied to clipboard!', 'success');
+            }
+        } else {
+            copyToClipboard(shareData.url);
+            showAlert('Link copied to clipboard!', 'success');
+        }
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).catch(err => {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        });
+    }
+
+    // History Management
+    function saveToHistory(video) {
+        const history = getHistory();
+        const filtered = history.filter(v => v.url !== video.url);
+        filtered.unshift(video);
+        localStorage.setItem('videoHistory', JSON.stringify(filtered.slice(0, 50)));
+    }
+
+    function getHistory() {
+        try {
+            return JSON.parse(localStorage.getItem('videoHistory')) || [];
+        } catch {
+            return [];
+        }
+    }
+
+    function getSavedVideos() {
+        try {
+            return JSON.parse(localStorage.getItem('savedVideos')) || [];
+        } catch {
+            return [];
+        }
+    }
+
+    function loadHistory() {
+        const history = getHistory();
+        const container = elements.historyList;
+        if (history.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <svg fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                    </svg>
+                    <h3>No History Yet</h3>
+                    <p>Start downloading videos to see your history here</p>
+                </div>
+            `;
+            elements.clearHistory.classList.add('hidden');
+        } else {
+            container.innerHTML = history.map(video => `
+                <div class="history-item">
+                    <img src="${video.thumbnail || generateMockThumbnail()}" alt="Thumbnail" class="item-thumbnail">
+                    <div class="item-details">
+                        <h4>${video.title || 'Untitled'}</h4>
+                        <p style="color: var(--text-gray); font-size: 0.75rem;">
+                            ${new Date().toLocaleDateString()}
+                        </p>
+                        <div class="item-actions">
+                            <button class="btn btn-primary btn-small" onclick="downloadVideoFromHistory('${video.id}', 'mp4')">
+                                📹 MP4
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="downloadVideoFromHistory('${video.id}', 'mp3')">
+                                🎵 MP3
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="saveVideoFromHistory('${video.id}')">
+                                ⭐ Save
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            elements.clearHistory.classList.remove('hidden');
+        }
+    }
+
+    function loadSaved() {
+        const saved = getSavedVideos();
+        const container = elements.savedList;
+        if (saved.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <svg fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+                    </svg>
+                    <h3>No Saved Videos</h3>
+                    <p>Save videos from the home page to access them here</p>
+                </div>
+            `;
+            elements.clearSaved.classList.add('hidden');
+        } else {
+            container.innerHTML = saved.map(video => `
+                <div class="saved-item">
+                    <img src="${video.thumbnail || generateMockThumbnail()}" alt="Thumbnail" class="item-thumbnail">
+                    <div class="item-details">
+                        <h4>${video.title || 'Untitled'}</h4>
+                        <p style="color: var(--text-gray); font-size: 0.75rem;">
+                            Saved on ${new Date().toLocaleDateString()}
+                        </p>
+                        <div class="item-actions">
+                            <button class="btn btn-primary btn-small" onclick="downloadVideoFromSaved('${video.id}', 'mp4')">
+                                📹 MP4
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="downloadVideoFromSaved('${video.id}', 'mp3')">
+                                🎵 MP3
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="removeFromSaved('${video.id}')">
+                                🗑️ Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            elements.clearSaved.classList.remove('hidden');
+        }
+    }
+
+    // ✅ دوال التنزيل من التاريخ والمحفوظات — معدّلة أيضًا
+    window.downloadVideoFromHistory = (id, format) => {
+        const history = getHistory();
+        const video = history.find(v => v.id === id);
+        if (!video) return;
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = 'http://localhost:5000/api/download';
+        form.style.display = 'none';
+
+        const urlField = document.createElement('input');
+        urlField.type = 'hidden';
+        urlField.name = 'url';
+        urlField.value = video.url;
+
+        const formatField = document.createElement('input');
+        formatField.type = 'hidden';
+        formatField.name = 'format';
+        formatField.value = format;
+
+        form.appendChild(urlField);
+        form.appendChild(formatField);
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+    };
+
+    window.downloadVideoFromSaved = (id, format) => {
+        const saved = getSavedVideos();
+        const video = saved.find(v => v.id === id);
+        if (!video) return;
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = 'http://localhost:5000/api/download';
+        form.style.display = 'none';
+
+        const urlField = document.createElement('input');
+        urlField.type = 'hidden';
+        urlField.name = 'url';
+        urlField.value = video.url;
+
+        const formatField = document.createElement('input');
+        formatField.type = 'hidden';
+        formatField.name = 'format';
+        formatField.value = format;
+
+        form.appendChild(urlField);
+        form.appendChild(formatField);
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+    };
+
+    window.saveVideoFromHistory = (id) => {
+        const history = getHistory();
+        const video = history.find(v => v.id === id);
+        if (video) {
+            const savedVideos = getSavedVideos();
+            if (savedVideos.some(v => v.url === video.url)) {
+                showAlert('Video already saved!', 'error');
+                return;
+            }
+            savedVideos.push(video);
+            localStorage.setItem('savedVideos', JSON.stringify(savedVideos));
+            showAlert('Video saved successfully!', 'success');
+        }
+    };
+
+    window.removeFromSaved = (id) => {
+        const saved = getSavedVideos();
+        const filtered = saved.filter(v => v.id !== id);
+        localStorage.setItem('savedVideos', JSON.stringify(filtered));
+        loadSaved();
+        showAlert('Video removed from saved list', 'success');
+    };
+
+    // Clear functions
+    function clearHistory() {
+        if (confirm('Are you sure you want to clear all history?')) {
+            localStorage.removeItem('videoHistory');
+            loadHistory();
+            showAlert('History cleared successfully', 'success');
+        }
+    }
+
+    function clearSaved() {
+        if (confirm('Are you sure you want to clear all saved videos?')) {
+            localStorage.removeItem('savedVideos');
+            loadSaved();
+            showAlert('Saved videos cleared successfully', 'success');
+        }
+    }
+
+    // Online/Offline Detection
+    window.addEventListener('online', () => {
+        isOnline = true;
+        showAlert('You are back online!', 'success');
+    });
+
+    window.addEventListener('offline', () => {
+        isOnline = false;
+        showAlert('You are offline. Some features may not work.', 'error');
+    });
+
+    // Event Listeners
+    function initEventListeners() {
+        elements.processBtn.addEventListener('click', processVideo);
+        elements.videoUrl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processVideo();
+        });
+        elements.downloadMp4.addEventListener('click', () => downloadVideo('mp4'));
+        elements.downloadMp3.addEventListener('click', () => downloadVideo('mp3'));
+        elements.saveVideo.addEventListener('click', saveCurrentVideo);
+        elements.shareVideo.addEventListener('click', shareVideo);
+        elements.clearHistory.addEventListener('click', clearHistory);
+        elements.clearSaved.addEventListener('click', clearSaved);
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            elements.videoUrl.focus();
+        }
+        if (e.key === 'Escape') {
+            elements.navMenu.classList.remove('active');
+        }
+    });
+
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', () => {
+        initNavigation();
+        initEventListeners();
+        if (!isOnline) {
+            showAlert('You are offline. Some features may not work.', 'error');
+        }
+    });
+
+    // URL handling
+    function handleUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        const url = params.get('url');
+        if (url) {
+            elements.videoUrl.value = decodeURIComponent(url);
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            const currentPage = document.querySelector('.nav-item.active')?.dataset.page;
+            if (currentPage === 'history') loadHistory();
+            if (currentPage === 'saved') loadSaved();
+        }
+    });
+
+    handleUrlParams();
+</script>
+</body>
+</html>

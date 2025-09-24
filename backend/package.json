@@ -1,0 +1,30 @@
+{
+  "name": "videograb-api",
+  "version": "1.0.0",
+  "description": "Video processing API powered by yt-dlp for VideoGrab application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "video",
+    "download",
+    "yt-dlp",
+    "api",
+    "express",
+    "nodejs"
+  ],
+  "author": "VideoGrab Team",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
